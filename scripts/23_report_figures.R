@@ -115,6 +115,29 @@ png(file.path(out_dir, "fig03_circos_TE_genes.png"), width = 9, height = 9, unit
 draw_circos(); dev.off()
 message("saved fig03_circos_TE_genes (", nrow(keep), " scaffolds >= 1 Mb shown)")
 
+# ---- fig03 (original version): own y-scale per track, count = number of elements ----
+draw_circos_original <- function() {
+  circos.clear()
+  circos.par(start.degree = 90, gap.after = 1, track.margin = c(0.005, 0.005),
+             cell.padding = c(0, 0, 0, 0))
+  circos.genomicInitialize(ideo, plotType = c("axis", "labels"), axis.labels.cex = 0.45,
+                           labels.cex = 0.6, major.by = 5e6)
+  for (nm in names(tracks)) {
+    circos.genomicDensity(bed_of(tracks[[nm]]$d), count_by = "number", window.size = 1e5,
+                          col = tracks[[nm]]$col, track.height = 0.1)
+  }
+  legend("bottomleft", inset = 0.01, bty = "n", cex = 0.8, title = "outer to inner",
+         legend = names(tracks), fill = sapply(tracks, `[[`, "col"))
+  mtext("Number of elements per 100-kb window; each track scaled to its own maximum",
+        side = 1, line = -1, cex = 0.7)
+  circos.clear()
+}
+pdf(file.path(out_dir, "fig03_circos_TE_genes_original.pdf"), width = 9, height = 9)
+draw_circos_original(); dev.off()
+png(file.path(out_dir, "fig03_circos_TE_genes_original.png"), width = 9, height = 9, units = "in", res = 300)
+draw_circos_original(); dev.off()
+message("saved fig03_circos_TE_genes_original")
+
 # ---- fig06: cumulative AED ----------------------------------------------------
 aed <- read_tsv(aed_txt, show_col_types = FALSE)
 names(aed) <- c("AED", "cum_fraction")

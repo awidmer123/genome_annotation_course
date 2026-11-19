@@ -34,7 +34,7 @@ ANALYSIS_SIF="$COURSEDIR/containers/Annotation_analysis_R4.4.sif"
 # -----------------------------------------
 
 # Scaffolds that seemed flipped
-FLIPS=()
+FLIPS=(contig_23 contig_18 contig_71 contig_34 contig_83 contig_47 contig_70 contig_52)
 
 TMPDIR_HOST="$OUTDIR/GENESPACE_R_tmp"
 mkdir -p "$TMPDIR_HOST"
