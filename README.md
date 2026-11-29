@@ -16,6 +16,8 @@ scripts/   numbered scripts, run in order (see below)
 output/    tool outputs, one folder per step (not tracked)
 plots/     figures (not tracked)
 logs/      SLURM logs (not tracked)
+report/    report figures (report/graphics/) and Quarto source (not tracked)
+scripts_old/  earlier version of the LTR identity plotting step, kept for reference
 maker_*.ctl  MAKER control files (paths to genome, Trinity transcripts, EDTA TE library, protein evidence)
 ```
 
@@ -41,8 +43,10 @@ Submit every `.sh` script from the project root: `sbatch scripts/<script>.sh`.
 | **4. Comparative genomics** | `18_prepare_genespace.sh` | BED + longest-protein FASTA for Mh-0, TAIR10 and three Lian et al. accessions, ID validation | `output/comparisons/GENESPACE/{bed,peptide}` |
 | | `20_run_genespace.sh` (`19_genespace.R`) | GENESPACE (OrthoFinder + MCScanX) and pan-gene table | `GENESPACE/results`, `pangenes/` |
 | | `21_run_process_pangenome.sh/.R` | Core / dispensable / accession-specific entries, copy-variable core entries (all vs. syntenic genes) | `GENESPACE/process_pangenome/` |
-| | `22_run_riparian.sh/.R` | Riparian synteny plots (Mh-0 vs. TAIR10, all five genomes) | `GENESPACE/processed_riparian/` |
-| **Report** | `23_report_figures.sh/.R` | `Additional plots for report (e.g. extended TE superfamilies)` | `report/graphics/` |
+| | `22_run_riparian.sh/.R` | Riparian synteny plots (Mh-0 vs. TAIR10, all five genomes); Mh-0 contigs in reverse orientation are flipped for display (`FLIPS`) | `GENESPACE/processed_riparian/` |
+| | `24_dotplot_chr4.sh/.R` | Gene-based dotplot of Chr4 (Mh-0 vs. TAIR10 and Taz-0, syntenic genes), whole chromosome and the inversion contig `contig_65` | `report/graphics/fig11*` |
+| | `25_inspect_pgID.sh/.R` | Inspect one copy-variable pan-gene entry: members, tandem arrangement in Mh-0, TAIR10 description, UniProt function / Pfam / GO / AED / protein length per Mh-0 copy (`sbatch scripts/25_inspect_pgID.sh <pgID>`) | `output/comparisons/pgID_<id>/summary.txt` |
+| **Report** | `23_report_figures.sh/.R` | Report figures not produced by earlier steps: TE superfamilies (+ table), circos of Gypsy/Copia/TIR/Helitron and gene density, cumulative AED, BUSCO bars, protein length with vs. without UniProt hit | `report/graphics/` |
 
 \* `09_run_maker.sh` writes to `output/MAKER`; this folder was renamed to `output/09_MAKER` before running step 10.
 
@@ -56,3 +60,16 @@ Submit every `.sh` script from the project root: `sbatch scripts/<script>.sh`.
 - **RNA-seq evidence** (Trinity transcripts from the assembly course) does not originate from Mh-0, so splice sites
   are mainly supported by protein homology.
 - `05_parseRM.pl` is taken from [4ureliek/Parsing-RepeatMaskerOutputs](https://github.com/4ureliek/Parsing-RepeatMaskerOutputs).
+## Main results
+
+- **TEs:** 13.4 % of the assembly; Gypsy (4.6 %) and Helitrons (3.2 %) occupy most sequence. Gypsy, Copia and TIR
+  peak in the same (likely pericentromeric) regions, where gene density is low. Main Gypsy amplification at
+  6–12 % divergence (roughly 4–7 Mya, T = K/2r); most intact LTR-RTs are > 95 % identical (young).
+- **Genes:** 27,348 genes / 30,967 mRNAs; 98 % of mRNAs with AED ≤ 0.5; BUSCO 96.9 % (proteins) and 98.0 %
+  (transcripts) complete; 75 % of proteins with a UniProt hit, 98.4 % with a TAIR10 hit.
+- **Pangenome:** 23,882 core (72 %), 6,961 accessory and 2,299 accession-specific entries. Copy-variable core
+  entries drop from 1,469 to 549 when only syntenic + tandem-array genes are counted. The most robust Mh-0
+  expansion (pgID 16400) consists of incompletely masked Copia fragments, not a gene duplication.
+- **Synteny:** each TAIR10 chromosome is covered by 2–4 Mh-0 contigs and gene order is highly collinear.
+  At the start of Chr4, Mh-0 shares the orientation of Col-0 while Taz-0, Ice-1 and Altai-5 are inverted,
+  consistent with the known 1.17-Mb hk4S inversion (Fransz et al., 2016); the breakpoint lies within one contig.
